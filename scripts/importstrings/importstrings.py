@@ -187,7 +187,7 @@ def main():
             else:
                 key_to_search_for = trans_unit.key
 
-            # Normalize the pluralizable variant to 'one' or 'other' for English
+            # Normalize the pluralizable variant that don't exist in English to 'other'. (English only has 'one' and 'other')
             sub_keypath_en = sub_keypath
             if sub_keypath and sub_keypath.startswith("substitutions/pluralizable/variations/plural/"):
                 if (not sub_keypath.endswith("/one")) and (not sub_keypath.endswith("/other")):
