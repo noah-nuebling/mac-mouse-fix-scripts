@@ -187,6 +187,14 @@ def main():
             else:
                 key_to_search_for = trans_unit.key
 
+            # Normalize the pluralizable variant to 'one' or 'other' for English
+            sub_keypath_en = sub_keypath
+            if sub_keypath and sub_keypath.startswith("substitutions/pluralizable/variations/plural/"):
+                if (not sub_keypath.endswith("/one")) and (not sub_keypath.endswith("/other")):
+                    temp = sub_keypath.split('/')
+                    temp[-1] = 'other'
+                    sub_keypath_en = '/'.join(temp)
+
             xcstrings_entry = None
             xcstrings_entries_with_matching_key = []
             if 1:
@@ -236,7 +244,7 @@ def main():
                 
                 # Get relevant string units in xcstrings file
                 stringunit_en = None
-                if sub_keypath: stringunit_en = mfkeypath2(xcstrings_entry, f"localizations/en/{sub_keypath}/stringUnit")
+                if sub_keypath: stringunit_en = mfkeypath2(xcstrings_entry, f"localizations/en/{sub_keypath_en}/stringUnit")
                 else:           stringunit_en = mfkeypath2(xcstrings_entry, "localizations/en/stringUnit")
                 stringunit_translation = None
                 if sub_keypath: stringunit_translation = mfkeypath2(xcstrings_entry, f"localizations/{trans_unit.targetlocale}/{sub_keypath}/stringUnit")
