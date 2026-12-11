@@ -266,6 +266,7 @@ def main():
                     if xcstrings_source != trans_unit.source:
                         diff_xliff, diff_xcstrings = highlight_diff(trans_unit.source, xcstrings_source)
                         if stringunit_translation: stringunit_translation['state'] = 'needs_review' # [Sep 2026] `xcodebuild -importLocalizations` already flags source mismatches, so I guess this isn't necessary
+                                                                                                    # Update: (by Opus 5.5) [Dec 2026] Wrong – xcodebuild doesn't flag them, it just skips importing them (existing translation stays untouched, state unchanged). So this line *is* necessary.
                         mismatch_warnings.append(f"""SOURCE mismatch for key '{trans_unit.key}'\n    XLIFF:\n{textwrap.indent(diff_xliff, '        ')}\n    XCSTRINGS:\n{textwrap.indent(diff_xcstrings, '        ')}\n""")
 
         
