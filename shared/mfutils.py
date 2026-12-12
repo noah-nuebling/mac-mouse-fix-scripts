@@ -961,7 +961,7 @@ def write_file(file_path, content, encoding='utf-8'):
     with open(file_path, 'w', encoding=encoding) as file:
         file.write(content)
 
-def read_xcstrings_file(xcstrings_path: str, allow_empty=False) -> dict|None:
+def read_xcstrings_file(xcstrings_path: str, allow_empty=False) -> dict|None: # Probably should just use json.loads directly. [Dec 2026]
     s = read_file(xcstrings_path)
     if len(s.strip()) == 0:
         if not allow_empty: assert False
