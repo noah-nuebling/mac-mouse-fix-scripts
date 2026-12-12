@@ -150,7 +150,8 @@ def main():
         class SpecificRepo:
             path: str
             xcloc_dir: str
-            xcstrings_map: dict[str, str] # Map from filepath -> xcstrings_obj
+            xcstrings_map: dict[str, dict] # Map from filepath -> xcstrings_obj
+            localization_progress: dict
 
         all_repos:  AllRepos
         repo:       dict[str, SpecificRepo] # Map from repo_name -> RepoAnalysis
@@ -166,12 +167,14 @@ def main():
             'mac-mouse-fix': RepoAnalysis.SpecificRepo(
                 path='./',
                 xcloc_dir="",
-                xcstrings_map={}
+                xcstrings_map={},
+                localization_progress={},
             ),
             'mac-mouse-fix-website': RepoAnalysis.SpecificRepo(
                 path=website_repo,
                 xcloc_dir="",
-                xcstrings_map={}
+                xcstrings_map={},
+                localization_progress={}
             ),
         }
     )
@@ -256,7 +259,15 @@ def main():
         
         # Get combined localization_progress
         print(f"Getting combined localization progress...")
-        repo_analysis.all_repos.localization_progress = mflocales.get_localization_progress(xcstrings_all_repos, repo_analysis.all_repos.translation_locales_unfiltered)
+        repo_analysis.all_repos.localization_progress = mflocales.get_localization_progress(xcstrings_all_repos, 
+                                                                                            repo_analysis.all_repos.translation_locales_unfiltered)
+
+        # Get repo-specfic localization progress
+        #   Currently only used for `mac-mouse-fix` repo to decide whether to take screenshots for this locale [Dec 2026]
+        repo_analysis.repo['mac-mouse-fix'].localization_progress = mflocales.get_localization_progress(list(repo_analysis.repo['mac-mouse-fix'].xcstrings_map.values()),
+                                                                                                        repo_analysis.all_repos.translation_locales_unfiltered) # [Dec 2026] Works because we assert above that all repos have the same locales. 
+                                                                                                                                                                #   I forgot what the `_unfiltered` thing means or whether it makes sense to use here [Dec 2026]
+
 
     # Skip xcloc creation
     if args.skip_xcloc_file_creation:
@@ -424,13 +435,13 @@ def main():
                     # Get screenshot_locale
                     screenshot_locale = locale
                     if 1:
-
                         if screenshot_locale == 'en': 
                             assert not args.no_additional_en_screenshots
                         else:
                             if args.only_en_screenshots: 
                                 screenshot_locale = 'en'
-                            if repo_analysis.all_repos.localization_progress[locale]['percentage'] == 0:
+                            if repo_analysis.repo['mac-mouse-fix'].localization_progress[locale]['percentage'] == 0: # Check the localization-progress of only the main 'mac-mouse-fix' 
+                                                                                                                     # repo since that's what we're taking screenshots of. (Some locales only have website translations, currently) [Dec 2026]
                                 screenshot_locale = 'en'
                     
                     # Decisions
