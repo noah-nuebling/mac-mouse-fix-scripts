@@ -298,7 +298,7 @@ def main():
         
         # Get paths
         project_path = mflocales.path_to_xcodeproj[repo_name]
-        derived_data_path = mflocales.xcodebuild_derived_data_path(temp_dir_persistent, repo_name)
+        derived_data_path = mflocales.xcodebuild_derived_data_path(temp_dir_persistent, repo_name, purpose='localizations')
 
         # Assemble -exportLocalizations command
         print(f"Assembling -exportLocalizations command...")
@@ -471,7 +471,7 @@ def main():
                             xcode_screenshot_taker_build_scheme, 
                             xcode_screenshot_taker_test_case, 
                             cwd = repo_path,
-                            derived_data_path=mflocales.xcodebuild_derived_data_path(temp_dir_persistent, repo_name='mac-mouse-fix'),
+                            derived_data_path=mflocales.xcodebuild_derived_data_path(temp_dir_persistent, repo_name='mac-mouse-fix', purpose='test-runner'),
                             test_without_building = did_build_test_runner, 
                             envvars={
                                 "MFENV_SCREENSHOT_OUTPUT_DIR" : xcloc_screenshots_dir,

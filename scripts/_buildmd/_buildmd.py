@@ -168,7 +168,7 @@ def main():
                 build_scheme="Localization Screenshot Taker", 
                 test_case="Localization Screenshot Taker/LocalizationScreenshotClass/testTakeScreenshots_Documentation", # -only-testing needs the full Target/Class/method path
                 cwd=None,
-                derived_data_path=mflocales.xcodebuild_derived_data_path(temp_dir_persistent, repo_name='mac-mouse-fix'),
+                derived_data_path=mflocales.xcodebuild_derived_data_path(temp_dir_persistent, repo_name='mac-mouse-fix', purpose='test-runner'),
                 test_without_building=(runs > 0),
                 envvars={
                     "MFENV_SCREENSHOT_LOCALES": locale,

@@ -103,7 +103,7 @@ def main():
             ' '.join([""
                 ,f"xcrun xcodebuild -importLocalizations" # TODO: Consider setting the build-directory to a temp dir like in `uploadstrings.py`. I think that prevents nuking the build-cache. [Dec 2025]
                 ,f"-scheme '{mflocales.xcodebuild_any_build_scheme(repo_path)}'"
-                ,f"-derivedDataPath '{mflocales.xcodebuild_derived_data_path(temp_dir_persistent, repo_name)}'" # Using separate derivedData from normal Xcode builds for xcodebuild should speed up workflow. Same reason as for our `xcodebuild -exportLocalizations` usage inside uploadstrings.py [Dec 2025] || Through get_temp_dir_persistent, we're sharing derived data with uploadstrings.py, which should speed things up further. [Sep 2026]
+                ,f"-derivedDataPath '{mflocales.xcodebuild_derived_data_path(temp_dir_persistent, repo_name, purpose='localizations')}'" # Using separate derivedData from normal Xcode builds for xcodebuild should speed up workflow. Same reason as for our `xcodebuild -exportLocalizations` usage inside uploadstrings.py [Dec 2025] || Through get_temp_dir_persistent, we're sharing derived data with uploadstrings.py, which should speed things up further. [Sep 2026]
                 ,f"-localizationPath '{args.xcloc_path}'"
             ]),
             print_live_output=True,

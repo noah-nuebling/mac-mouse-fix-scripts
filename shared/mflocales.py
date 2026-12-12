@@ -397,14 +397,27 @@ def get_translation(xcstrings: dict, key: str, preferred_locale: str, fall_back_
 # MARK: Xcode project
 #
 
-def xcodebuild_derived_data_path(temp_dir, repo_name):
+def xcodebuild_derived_data_path(temp_dir, repo_name, *, purpose: str):
     """
-    We use a separate derivedData path for running xcodebuild, to speed up our workflow. 
+    We use a separate derivedData path for running xcodebuild, to speed up our workflow.
         Explanation: See `Problem: This is slow` above the usage of this function inside uploadstrings.py [Dec 2025]
+    
+    Update: [Dec 2026] it was still slow. Opus 5.5 fixed it by adding `purpose`.
+    Explanation:
+        `purpose` gives separate derivedData to two kinds of xcodebuild invocation: [Dec 2026]
+            - 'localizations' for `xcodebuild -exportLocalizations` / `-importLocalizations`
+            - 'test-runner'   for `xcodebuild test` (The XCUITest screenshot-taker)
+        Why? When -exportLocalizations and `xcodebuild test` shared one derivedData, they invalidated each other's build products. 
+            (Just like the GUI Xcode build-products were invalidated by `xcodebuild` causing us to create xcodebuild_derived_data_path in the first place [Dec 2026]) 
+            History: 
+            - Before Opus 5.5 added `purpose`, every run of uploadstrings.py did 2 full rebuilds (~1 min), since it interleaves xcodebuild invocations with the 'localizations' and 'test-runner' purposes [Dec 2026] 
+                - This problem was sort of introduced by d6334b0 (The ./mmfscriptscache/ change, [Oct 2026]). Before this, the test-runner build shared its derivedData with the Xcode GUI builds. I'm not sure if that was also broken, or whether that change was a mistake or no. [Dec 2026]  
     """
+    assert purpose in ['localizations', 'test-runner'], f"Unknown purpose '{purpose}'"
+
     project_path = path_to_xcodeproj[repo_name]
 
-    result = os.path.join(temp_dir, 'xcode-derived-data', repo_name, os.path.splitext(project_path)[0]) # Splitext removes the .xcodeproj
+    result = os.path.join(temp_dir, 'xcode-derived-data', purpose, repo_name, os.path.splitext(project_path)[0]) # Splitext removes the .xcodeproj
     
     return result
 
