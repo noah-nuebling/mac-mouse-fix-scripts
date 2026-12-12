@@ -1,1 +1,1 @@
-babel==2.16.0
+Babel==2.16.0       # Keep version in sync between uploadstrings.py and syncstrings.py to avoid pip reinstalling Babel during a run (Says Claude) [Dec 2026]

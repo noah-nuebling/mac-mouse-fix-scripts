@@ -132,7 +132,8 @@ def main():
     #   `./run syncstrings` updates the Markdown strings. The Xcode-managed strings are sync automatically by `xcodebuild -exportLocalizations` down below (I believe) [Dec 2025]
     #       Update: [Sep 2026] `xcodebuild -exportLocalizations` only runs after we load the xcstrings contents, and not on all codepaths [Sep 2026]
     #           -> make sure to build in Xcode before running this script so all .xcstrings are synced (not `stale`)
-    mfutils.runclt("./run syncstrings", print_live_output=True)
+    stdout, retcode, stderr = mfutils.runclt("./run syncstrings", print_live_output=True, manually_handle_errors=True)
+    assert not retcode, f"uploadstrings.py: ./run syncstrings failed with code {retcode} and stderr:\n{stderr}" # Only fail on retcode (not stderr) since pip will report `A new release of pip is available:` through stderr [Dec 2026]
 
     # Analyze repos
     
