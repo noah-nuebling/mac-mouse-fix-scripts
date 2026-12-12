@@ -137,7 +137,8 @@ def main():
             if 1:
                 all_document_keys = mflocales.mainmdp_get_document_keys()
                 all_xcstrings_paths = [mflocales.mainmdp_construct_path(document_key, mflocales.mainmdp_DocType.XCSTRINGS) for document_key in all_document_keys]
-                all_xcstrings       = [mfutils.read_xcstrings_file(xcstrings_path) for xcstrings_path in all_xcstrings_paths]
+                all_xcstrings       = [json.loads(Path(p).read_text()) for p in all_xcstrings_paths if Path(p).exists()] # Check .exists() since some of the documents are not translated and don't have xcstrings files.
+                                                                                                                         # In the per-docment code below this same filtering is handled with `try:except` [Dec 2026]
                 all_xcstrings.append(mflocales.plstrings_get_xcstrings())
 
             # Get translation progress across all markdown documents
