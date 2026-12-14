@@ -364,6 +364,8 @@ def main():
                 #   Opus 5.5 explanation: GitHub proxies images through camo.githubusercontent.com, which fails to fetch URLs containing raw non-ASCII characters [Dec 2026]
                 if st.key == "intro.downloads-badge-label":
                     translation = urllib.parse.quote(translation)
+                    if locale == 'ar':           # The shields.io badge doesn't render Arabic right, so we use English 'Downloads' instead [Dec 2026]
+                        translation = st.value
 
                 # Log
                 if best_locale != locale:
